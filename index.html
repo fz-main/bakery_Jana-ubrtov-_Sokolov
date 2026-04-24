@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pekařství & Cukrářství Jana Šubrtová – Sokolov</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F9F4EC;
+  --warm: #EDE4D3;
+  --gold: #C8943A;
+  --gold-light: #E8B96A;
+  --brown: #3A2410;
+  --brown-mid: #6B3E20;
+  --accent: #D4522A;
+  --text: #2C1A0E;
+  --muted: #8A6A50;
+  --white: #FDFAF5;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ── LOADER ── */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--brown);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+
+.loader-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 6vw, 4rem);
+  color: var(--gold-light);
+  letter-spacing: 0.08em;
+  animation: fadeUp 1s ease forwards;
+  opacity: 0;
+  transform: translateY(30px);
+}
+.loader-sub {
+  font-size: clamp(0.7rem, 2vw, 0.9rem);
+  color: var(--warm);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-top: 0.5rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 0.3s forwards;
+}
+.loader-line {
+  width: 0; height: 1px;
+  background: var(--gold);
+  margin-top: 2rem;
+  animation: lineGrow 1.2s ease 0.6s forwards;
+}
+.loader-dots {
+  display: flex; gap: 0.5rem; margin-top: 1.5rem;
+}
+.loader-dots span {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold);
+  animation: bounce 1.2s ease infinite;
+}
+.loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+/* Floating bread particles on loader */
+.particle {
+  position: absolute;
+  font-size: 1.5rem;
+  opacity: 0;
+  animation: floatParticle var(--dur, 3s) ease-in-out var(--delay, 0s) infinite;
+}
+
+/* ── NAV ── */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 1.2rem 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: all 0.4s ease;
+}
+#nav.scrolled {
+  background: rgba(58,36,16,0.95);
+  backdrop-filter: blur(12px);
+  padding: 0.8rem 2rem;
+  box-shadow: 0 4px 40px rgba(0,0,0,0.3);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  color: var(--white);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+.nav-links {
+  display: flex; gap: 2rem; list-style: none;
+}
+.nav-links a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+.nav-links a:hover { color: var(--gold-light); }
+
+.lang-switcher {
+  display: flex; gap: 0.5rem;
+}
+.lang-btn {
+  background: none; border: 1px solid rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.7); cursor: pointer;
+  padding: 0.2rem 0.5rem; border-radius: 4px;
+  font-size: 0.75rem; letter-spacing: 0.1em;
+  transition: all 0.3s;
+  font-family: 'DM Sans', sans-serif;
+}
+.lang-btn:hover, .lang-btn.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--brown);
+  font-weight: 500;
+}
+
+.hamburger {
+  display: none; flex-direction: column;
+  gap: 5px; cursor: pointer; padding: 4px;
+}
+.hamburger span {
+  width: 24px; height: 2px;
+  background: var(--white); border-radius: 2px;
+  transition: all 0.3s;
+}
+
+.mobile-menu {
+  display: none; position: fixed; inset: 0; z-index: 99;
+  background: rgba(58,36,16,0.98);
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 2rem;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  color: var(--white); text-decoration: none;
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  transition: color 0.3s;
+}
+.mobile-menu a:hover { color: var(--gold-light); }
+
+/* ── HERO ── */
+#hero {
+  position: relative;
+  height: 100vh; min-height: 600px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  background: var(--brown);
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(200,148,58,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(212,82,42,0.1) 0%, transparent 50%),
+    linear-gradient(160deg, #2C1A0E 0%, #3A2410 40%, #4A2E14 100%);
+}
+
+/* Animated grain texture */
+.hero-bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  animation: grainShift 0.5s steps(1) infinite;
+}
+
+/* Floating wheat ears */
+.wheat-container {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.wheat {
+  position: absolute;
+  width: 2px;
+  background: linear-gradient(to top, transparent, rgba(200,148,58,0.4));
+  border-radius: 1px;
+  transform-origin: bottom center;
+  animation: sway var(--sw, 4s) ease-in-out var(--sd, 0s) infinite;
+}
+.wheat::after {
+  content: '';
+  position: absolute;
+  top: -6px; left: -4px;
+  width: 10px; height: 10px;
+  background: rgba(200,148,58,0.5);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(45deg);
+}
+
+/* Orbiting circles */
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(200,148,58,0.08);
+  animation: spinSlow var(--sp, 30s) linear infinite;
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  text-align: center; padding: 2rem;
+  max-width: 900px;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 1.5rem;
+  opacity: 0; transform: translateY(20px);
+  animation: fadeUp 0.8s ease 2.5s forwards;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 1;
+  color: var(--white);
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  opacity: 0; transform: translateY(40px);
+  animation: fadeUp 1s ease 2.7s forwards;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: rgba(249,244,236,0.7);
+  font-weight: 300;
+  line-height: 1.7;
+  max-width: 560px; margin: 0 auto 2.5rem;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 3s forwards;
+}
+
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 0.8rem;
+  background: var(--gold);
+  color: var(--brown);
+  text-decoration: none;
+  padding: 0.9rem 2.2rem;
+  border-radius: 50px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  transition: all 0.3s;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 3.2s forwards;
+}
+.hero-cta:hover {
+  background: var(--gold-light);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(200,148,58,0.4);
+}
+.hero-cta svg { width:18px; height:18px; }
+
+.hero-scroll {
+  position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  color: rgba(249,244,236,0.4);
+  font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+  animation: fadeUp 0.8s ease 3.5s forwards;
+  opacity: 0;
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(to bottom, rgba(200,148,58,0.6), transparent);
+  animation: scrollPulse 2s ease infinite;
+}
+
+/* ── ABOUT STRIP ── */
+#about {
+  background: var(--gold);
+  padding: 1.2rem 2rem;
+  text-align: center;
+  overflow: hidden;
+}
+.marquee-wrap { overflow: hidden; white-space: nowrap; }
+.marquee-inner {
+  display: inline-block;
+  animation: marquee 30s linear infinite;
+}
+.marquee-inner span {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  color: var(--brown);
+  padding: 0 2rem;
+}
+.marquee-sep { color: var(--brown-mid); opacity:0.5; }
+
+/* ── SECTIONS COMMON ── */
+section { padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 5vw, 4rem); }
+
+.section-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.section-label::before {
+  content: '';
+  width: 40px; height: 1px;
+  background: var(--gold);
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  line-height: 1.1;
+  color: var(--brown);
+  margin-bottom: 1.5rem;
+}
+.section-title em { color: var(--accent); font-style: italic; }
+
+/* ── WHY US ── */
+#why {
+  background: var(--white);
+}
+.why-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  max-width: 1200px; margin: 0 auto;
+  align-items: center;
+}
+.why-text { }
+.why-desc {
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 1.05rem;
+  margin-bottom: 2.5rem;
+}
+.benefits-list { list-style: none; display: flex; flex-direction: column; gap: 1.2rem; }
+.benefit-item {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: 1.2rem 1.5rem;
+  background: var(--cream);
+  border-radius: 12px;
+  border-left: 3px solid var(--gold);
+  transition: all 0.3s;
+}
+.benefit-item:hover {
+  background: var(--warm);
+  transform: translateX(4px);
+}
+.benefit-icon {
+  font-size: 1.5rem; flex-shrink: 0; margin-top: 2px;
+}
+.benefit-title {
+  font-weight: 500; color: var(--brown);
+  margin-bottom: 0.3rem;
+  font-size: 1rem;
+}
+.benefit-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+.why-visual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.stat-card {
+  background: var(--brown);
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  position: relative; overflow: hidden;
+  transition: transform 0.3s;
+}
+.stat-card:hover { transform: translateY(-4px); }
+.stat-card::before {
+  content: '';
+  position: absolute; top: -30px; right: -30px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: rgba(200,148,58,0.15);
+}
+.stat-card:nth-child(2) { background: var(--accent); margin-top: 1.5rem; }
+.stat-card:nth-child(3) { background: var(--gold); margin-top: -1.5rem; }
+.stat-card:nth-child(4) { background: var(--brown-mid); }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1;
+}
+.stat-card:nth-child(3) .stat-num { color: var(--brown); }
+.stat-label {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 0.5rem;
+}
+.stat-card:nth-child(3) .stat-label { color: rgba(58,36,16,0.6); }
+
+/* ── SERVICES ── */
+#services {
+  background: var(--cream);
+}
+.services-header {
+  max-width: 1200px; margin: 0 auto 3rem;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  flex-wrap: wrap; gap: 1rem;
+}
+.services-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.service-card {
+  background: var(--white);
+  border-radius: 20px;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(.25,.8,.25,1);
+  cursor: pointer;
+  position: relative;
+}
+.service-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 60px rgba(58,36,16,0.15);
+}
+.service-card:hover .service-icon-bg { transform: scale(1.05); }
+
+.service-icon-bg {
+  height: 180px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+  transition: transform 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+.service-icon-bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 60%, rgba(255,255,255,0.15));
+}
+
+.s1 { background: linear-gradient(135deg, #3A2410, #6B3E20); }
+.s2 { background: linear-gradient(135deg, #D4522A, #C8943A); }
+.s3 { background: linear-gradient(135deg, #C8943A, #E8B96A); }
+.s4 { background: linear-gradient(135deg, #6B3E20, #3A2410); }
+.s5 { background: linear-gradient(135deg, #4A2E14, #D4522A); }
+.s6 { background: linear-gradient(135deg, #2C1A0E, #C8943A); }
+
+.service-body { padding: 1.5rem; }
+.service-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  color: var(--brown);
+  margin-bottom: 0.5rem;
+}
+.service-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+/* ── ASSORTMENT ── */
+#assortment {
+  background: var(--brown);
+  color: var(--white);
+}
+#assortment .section-label { color: var(--gold-light); }
+#assortment .section-label::before { background: var(--gold-light); }
+#assortment .section-title { color: var(--white); }
+
+.tabs {
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+  margin-bottom: 2.5rem; margin-top: 2rem;
+}
+.tab-btn {
+  padding: 0.6rem 1.4rem;
+  border-radius: 50px;
+  border: 1px solid rgba(200,148,58,0.3);
+  background: none;
+  color: rgba(255,255,255,0.6);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  transition: all 0.3s;
+}
+.tab-btn:hover, .tab-btn.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--brown);
+  font-weight: 500;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  max-width: 1200px;
+}
+.product-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(200,148,58,0.2);
+  border-radius: 14px;
+  padding: 1.5rem 1.2rem;
+  text-align: center;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.product-card:hover {
+  background: rgba(200,148,58,0.1);
+  border-color: rgba(200,148,58,0.5);
+  transform: translateY(-4px);
+}
+.product-emoji { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; }
+.product-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  color: var(--white);
+  margin-bottom: 0.3rem;
+}
+.product-detail { font-size: 0.78rem; color: rgba(255,255,255,0.45); }
+
+/* ── CONTACT / FOOTER ── */
+#contact {
+  background: var(--cream);
+}
+.contact-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+.contact-info { }
+.info-block { margin-bottom: 1.8rem; }
+.info-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+.info-value {
+  font-size: 1.05rem;
+  color: var(--brown);
+  font-weight: 400;
+}
+.info-value a { color: var(--brown); text-decoration: none; }
+.info-value a:hover { color: var(--accent); }
+
+.hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 2rem; }
+.hours-day { font-size: 0.88rem; color: var(--muted); }
+.hours-time { font-size: 0.88rem; color: var(--brown); font-weight:500; }
+
+.map-embed {
+  border-radius: 20px;
+  overflow: hidden;
+  height: 350px;
+  box-shadow: 0 20px 60px rgba(58,36,16,0.12);
+}
+.map-embed iframe { width:100%; height:100%; border:none; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--brown);
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.82rem;
+}
+footer strong { color: var(--gold-light); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes lineGrow {
+  to { width: 120px; }
+}
+@keyframes bounce {
+  0%,100% { transform: translateY(0); opacity:0.5; }
+  50% { transform: translateY(-8px); opacity:1; }
+}
+@keyframes floatParticle {
+  0% { transform: translateY(0) rotate(0deg); opacity:0; }
+  20% { opacity:0.6; }
+  80% { opacity:0.4; }
+  100% { transform: translateY(-100vh) rotate(360deg); opacity:0; }
+}
+@keyframes sway {
+  0%,100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+@keyframes grainShift {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(-2px,1px); }
+  50% { transform: translate(1px,-2px); }
+  75% { transform: translate(-1px,2px); }
+  100% { transform: translate(2px,-1px); }
+}
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes scrollPulse {
+  0%,100% { opacity:1; transform: scaleY(1); }
+  50% { opacity:0.3; transform: scaleY(0.5); }
+}
+@keyframes revealUp {
+  from { opacity:0; transform:translateY(40px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ── LANGUAGE VISIBILITY ── */
+[data-lang] { display: none; }
+[data-lang].active { display: block; }
+[data-lang-inline] { display: none; }
+[data-lang-inline].active { display: inline; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .why-grid { grid-template-columns: 1fr; }
+  .why-visual { order: -1; }
+  .services-grid { grid-template-columns: repeat(2, 1fr); }
+  .contact-grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .lang-switcher { display: none; }
+}
+@media (max-width: 600px) {
+  .services-grid { grid-template-columns: 1fr; }
+  .why-visual { grid-template-columns: 1fr 1fr; }
+  .stat-card:nth-child(2) { margin-top: 0; }
+  .stat-card:nth-child(3) { margin-top: 0; }
+  .hero-title { font-size: clamp(2.5rem, 14vw, 4rem); }
+  .tabs { gap: 0.35rem; }
+  .tab-btn { padding: 0.5rem 1rem; font-size: 0.78rem; }
+  .products-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden">
+    <div class="particle" style="left:10%;--delay:0s;--dur:4s">🌾</div>
+    <div class="particle" style="left:25%;--delay:0.7s;--dur:5s">🍞</div>
+    <div class="particle" style="left:45%;--delay:1.2s;--dur:3.5s">🥐</div>
+    <div class="particle" style="left:65%;--delay:0.4s;--dur:4.5s">🌾</div>
+    <div class="particle" style="left:80%;--delay:1.5s;--dur:4s">🎂</div>
+    <div class="particle" style="left:90%;--delay:0.2s;--dur:5.5s">🥖</div>
+  </div>
+  <div class="loader-logo">Jana Šubrtová</div>
+  <div class="loader-sub">Pekařství & Cukrářství · od roku 1991</div>
+  <div class="loader-line"></div>
+  <div class="loader-dots">
+    <span></span><span></span><span></span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">J.Š.</a>
+  <ul class="nav-links">
+    <li><a href="#why" data-nav-cs="Výhody" data-nav-en="Why us" data-nav-de="Vorteile" data-nav-ru="Преимущества">Výhody</a></li>
+    <li><a href="#services" data-nav-cs="Služby" data-nav-en="Services" data-nav-de="Leistungen" data-nav-ru="Услуги">Služby</a></li>
+    <li><a href="#assortment" data-nav-cs="Sortiment" data-nav-en="Menu" data-nav-de="Sortiment" data-nav-ru="Ассортимент">Sortiment</a></li>
+    <li><a href="#contact" data-nav-cs="Kontakt" data-nav-en="Contact" data-nav-de="Kontakt" data-nav-ru="Контакт">Kontakt</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" data-lang-switch="cs">CS</button>
+    <button class="lang-btn" data-lang-switch="en">EN</button>
+    <button class="lang-btn" data-lang-switch="de">DE</button>
+    <button class="lang-btn" data-lang-switch="ru">RU</button>
+  </div>
+  <div class="hamburger" id="menuToggle">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button onclick="closeMobile()" style="position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:white;font-size:2rem;cursor:pointer">✕</button>
+  <a href="#why" onclick="closeMobile()"><span data-nav-cs="Výhody" data-nav-en="Why us" data-nav-de="Vorteile" data-nav-ru="Преимущества">Výhody</span></a>
+  <a href="#services" onclick="closeMobile()"><span data-nav-cs="Služby" data-nav-en="Services" data-nav-de="Leistungen" data-nav-ru="Услуги">Služby</span></a>
+  <a href="#assortment" onclick="closeMobile()"><span data-nav-cs="Sortiment" data-nav-en="Menu" data-nav-de="Sortiment" data-nav-ru="Ассортимент">Sortiment</span></a>
+  <a href="#contact" onclick="closeMobile()"><span data-nav-cs="Kontakt" data-nav-en="Contact" data-nav-de="Kontakt" data-nav-ru="Контакт">Kontakt</span></a>
+  <div class="lang-switcher" style="margin-top:1rem">
+    <button class="lang-btn active" data-lang-switch="cs">CS</button>
+    <button class="lang-btn" data-lang-switch="en">EN</button>
+    <button class="lang-btn" data-lang-switch="de">DE</button>
+    <button class="lang-btn" data-lang-switch="ru">RU</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+
+  <!-- wheat stalks -->
+  <div class="wheat-container" id="wheatContainer"></div>
+
+  <!-- orbit rings -->
+  <div class="orbit-ring" style="width:600px;height:600px;top:50%;left:50%;transform:translate(-50%,-50%) rotate(0deg);--sp:40s"></div>
+  <div class="orbit-ring" style="width:400px;height:400px;top:50%;left:50%;transform:translate(-50%,-50%) rotate(0deg);--sp:25s;animation-direction:reverse"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span data-lang="cs" class="active">✦ Sokolov, Závodu míru 2071 ✦</span>
+      <span data-lang="en">✦ Sokolov, Závodu míru 2071 ✦</span>
+      <span data-lang="de">✦ Sokolov, Závodu míru 2071 ✦</span>
+      <span data-lang="ru">✦ Соколов, Závodu míru 2071 ✦</span>
+    </div>
+
+    <h1 class="hero-title">
+      <span data-lang="cs" class="active">Pekařství<br><em>&amp; Cukrářství</em></span>
+      <span data-lang="en">Bakery<br><em>&amp; Patisserie</em></span>
+      <span data-lang="de">Bäckerei<br><em>&amp; Konditorei</em></span>
+      <span data-lang="ru">Пекарня<br><em>&amp; Кондитерская</em></span>
+    </h1>
+
+    <p class="hero-subtitle">
+      <span data-lang="cs" class="active">Jana Šubrtová — čerstvé pečivo, dorty a zákusky pečené s láskou každý den od roku 1991.</span>
+      <span data-lang="en">Jana Šubrtová — fresh bread, cakes and pastries baked with love every day since 1991.</span>
+      <span data-lang="de">Jana Šubrtová — frisches Brot, Torten und Gebäck, täglich mit Liebe gebacken seit 1991.</span>
+      <span data-lang="ru">Яна Шубртова — свежий хлеб, торты и выпечка с любовью каждый день с 1991 года.</span>
+    </p>
+
+    <a href="#assortment" class="hero-cta">
+      <span data-lang="cs" class="active">Prohlédnout sortiment</span>
+      <span data-lang="en">Explore our menu</span>
+      <span data-lang="de">Sortiment entdecken</span>
+      <span data-lang="ru">Посмотреть ассортимент</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE STRIP -->
+<div id="about">
+  <div class="marquee-wrap">
+    <div class="marquee-inner">
+      <span>🌾 Čerstvé pečivo každý den</span><span class="marquee-sep">◆</span>
+      <span>🍰 Dorty na zakázku</span><span class="marquee-sep">◆</span>
+      <span>🥐 Tradice od roku 1991</span><span class="marquee-sep">◆</span>
+      <span>🎂 Svatební dorty</span><span class="marquee-sep">◆</span>
+      <span>🍞 Vlastní receptury</span><span class="marquee-sep">◆</span>
+      <span>✦ Fresh bread daily</span><span class="marquee-sep">◆</span>
+      <span>✦ Frisch gebacken täglich</span><span class="marquee-sep">◆</span>
+      <span>✦ Свежая выпечка каждый день</span><span class="marquee-sep">◆</span>
+      <!-- duplicate for seamless loop -->
+      <span>🌾 Čerstvé pečivo každý den</span><span class="marquee-sep">◆</span>
+      <span>🍰 Dorty na zakázku</span><span class="marquee-sep">◆</span>
+      <span>🥐 Tradice od roku 1991</span><span class="marquee-sep">◆</span>
+      <span>🎂 Svatební dorty</span><span class="marquee-sep">◆</span>
+      <span>🍞 Vlastní receptury</span><span class="marquee-sep">◆</span>
+      <span>✦ Fresh bread daily</span><span class="marquee-sep">◆</span>
+      <span>✦ Frisch gebacken täglich</span><span class="marquee-sep">◆</span>
+      <span>✦ Свежая выпечка каждый день</span><span class="marquee-sep">◆</span>
+    </div>
+  </div>
+</div>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="why-grid">
+    <div class="why-text reveal">
+      <div class="section-label">
+        <span data-lang="cs" class="active">Proč my</span>
+        <span data-lang="en">Why us</span>
+        <span data-lang="de">Warum wir</span>
+        <span data-lang="ru">Почему мы</span>
+      </div>
+      <h2 class="section-title">
+        <span data-lang="cs" class="active">Kvalita, kterou <em>ucítíte</em></span>
+        <span data-lang="en">Quality you can <em>taste</em></span>
+        <span data-lang="de">Qualität, die man <em>schmeckt</em></span>
+        <span data-lang="ru">Качество, которое <em>чувствуется</em></span>
+      </h2>
+      <p class="why-desc">
+        <span data-lang="cs" class="active">Od roku 1991 pečeme s láskou a péčí. Používáme jen ty nejlepší suroviny a tradiční recepty dovezené z Rakouska a Německa.</span>
+        <span data-lang="en">Since 1991 we bake with love and care. We use only the finest ingredients and traditional recipes brought from Austria and Germany.</span>
+        <span data-lang="de">Seit 1991 backen wir mit Liebe und Sorgfalt. Wir verwenden nur die besten Zutaten und traditionelle Rezepte aus Österreich und Deutschland.</span>
+        <span data-lang="ru">С 1991 года мы печём с любовью и заботой. Используем только лучшие ингредиенты и традиционные рецепты из Австрии и Германии.</span>
+      </p>
+      <ul class="benefits-list">
+        <li class="benefit-item">
+          <span class="benefit-icon">🌿</span>
+          <div>
+            <div class="benefit-title">
+              <span data-lang="cs" class="active">Přírodní suroviny</span>
+              <span data-lang="en">Natural ingredients</span>
+              <span data-lang="de">Natürliche Zutaten</span>
+              <span data-lang="ru">Натуральные ингредиенты</span>
+            </div>
+            <div class="benefit-desc">
+              <span data-lang="cs" class="active">Bez umělých přísad, jen příroda a tradice</span>
+              <span data-lang="en">No artificial additives, just nature and tradition</span>
+              <span data-lang="de">Keine künstlichen Zusätze, nur Natur und Tradition</span>
+              <span data-lang="ru">Без искусственных добавок, только природа и традиции</span>
+            </div>
+          </div>
+        </li>
+        <li class="benefit-item">
+          <span class="benefit-icon">🕐</span>
+          <div>
+            <div class="benefit-title">
+              <span data-lang="cs" class="active">Každodenní čerstvost</span>
+              <span data-lang="en">Daily freshness</span>
+              <span data-lang="de">Tägliche Frische</span>
+              <span data-lang="ru">Ежедневная свежесть</span>
+            </div>
+            <div class="benefit-desc">
+              <span data-lang="cs" class="active">Pečivo připravujeme každý den ráno</span>
+              <span data-lang="en">All baked goods are prepared fresh every morning</span>
+              <span data-lang="de">Alle Backwaren werden jeden Morgen frisch zubereitet</span>
+              <span data-lang="ru">Всё выпекается свежим каждое утро</span>
+            </div>
+          </div>
+        </li>
+        <li class="benefit-item">
+          <span class="benefit-icon">🏅</span>
+          <div>
+            <div class="benefit-title">
+              <span data-lang="cs" class="active">30+ let zkušeností</span>
+              <span data-lang="en">30+ years of experience</span>
+              <span data-lang="de">30+ Jahre Erfahrung</span>
+              <span data-lang="ru">30+ лет опыта</span>
+            </div>
+            <div class="benefit-desc">
+              <span data-lang="cs" class="active">Tradice a mistrovství předávané generacemi</span>
+              <span data-lang="en">Tradition and mastery passed down through generations</span>
+              <span data-lang="de">Tradition und Meisterschaft, die über Generationen weitergegeben wird</span>
+              <span data-lang="ru">Традиции и мастерство, переданные через поколения</span>
+            </div>
+          </div>
+        </li>
+        <li class="benefit-item">
+          <span class="benefit-icon">🎂</span>
+          <div>
+            <div class="benefit-title">
+              <span data-lang="cs" class="active">Dorty na míru</span>
+              <span data-lang="en">Custom cakes</span>
+              <span data-lang="de">Maßgefertigte Torten</span>
+              <span data-lang="ru">Торты на заказ</span>
+            </div>
+            <div class="benefit-desc">
+              <span data-lang="cs" class="active">Navrhneme a upečeme přesně podle vašich přání</span>
+              <span data-lang="en">We design and bake exactly to your wishes</span>
+              <span data-lang="de">Wir entwerfen und backen genau nach Ihren Wünschen</span>
+              <span data-lang="ru">Разработаем и испечём точно по вашим пожеланиям</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="why-visual reveal" style="transition-delay:0.2s">
+      <div class="stat-card">
+        <div class="stat-num">1991</div>
+        <div class="stat-label">
+          <span data-lang="cs" class="active">Rok vzniku</span>
+          <span data-lang="en">Founded</span>
+          <span data-lang="de">Gegründet</span>
+          <span data-lang="ru">Основана</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">30+</div>
+        <div class="stat-label">
+          <span data-lang="cs" class="active">Let tradice</span>
+          <span data-lang="en">Years of craft</span>
+          <span data-lang="de">Jahre Handwerk</span>
+          <span data-lang="ru">Лет традиций</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">
+          <span data-lang="cs" class="active">Čerstvé denně</span>
+          <span data-lang="en">Fresh daily</span>
+          <span data-lang="de">Täglich frisch</span>
+          <span data-lang="ru">Свежее ежедневно</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">♥</div>
+        <div class="stat-label">
+          <span data-lang="cs" class="active">Pečeno s láskou</span>
+          <span data-lang="en">Baked with love</span>
+          <span data-lang="de">Mit Liebe gebacken</span>
+          <span data-lang="ru">Испечено с любовью</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header reveal">
+    <div>
+      <div class="section-label">
+        <span data-lang="cs" class="active">Co nabízíme</span>
+        <span data-lang="en">What we offer</span>
+        <span data-lang="de">Was wir anbieten</span>
+        <span data-lang="ru">Что мы предлагаем</span>
+      </div>
+      <h2 class="section-title">
+        <span data-lang="cs" class="active">Naše <em>služby</em></span>
+        <span data-lang="en">Our <em>services</em></span>
+        <span data-lang="de">Unsere <em>Leistungen</em></span>
+        <span data-lang="ru">Наши <em>услуги</em></span>
+      </h2>
+    </div>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon-bg s1">🍞</div>
+      <div class="service-body">
+        <div class="service-name">
+          <span data-lang="cs" class="active">Čerstvé pečivo</span>
+          <span data-lang="en">Fresh Bread</span>
+          <span data-lang="de">Frisches Gebäck</span>
+          <span data-lang="ru">Свежий хлеб</span>
+        </div>
+        <p class="service-desc">
+          <span data-lang="cs" class="active">Každý den čerstvě upečený chléb, rohlíky, housky a celozrnné pečivo z tradičních receptur.</span>
+          <span data-lang="en">Freshly baked bread, rolls and wholegrain products every day from traditional recipes.</span>
+          <span data-lang="de">Täglich frisch gebackenes Brot, Brötchen und Vollkorngebäck nach traditionellen Rezepten.</span>
+          <span data-lang="ru">Ежедневно свежеиспечённый хлеб, булочки и цельнозерновая выпечка по традиционным рецептам.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:0.1s">
+      <div class="service-icon-bg s2">🎂</div>
+      <div class="service-body">
+        <div class="service-name">
+          <span data-lang="cs" class="active">Dorty na zakázku</span>
+          <span data-lang="en">Custom Cakes</span>
+          <span data-lang="de">Torten auf Bestellung</span>
+          <span data-lang="ru">Торты на заказ</span>
+        </div>
+        <p class="service-desc">
+          <span data-lang="cs" class="active">Narozeninové, svatební i výroční dorty navržené přesně podle vašich přání a představ.</span>
+          <span data-lang="en">Birthday, wedding and anniversary cakes designed exactly to your wishes and visions.</span>
+          <span data-lang="de">Geburtstags-, Hochzeits- und Jubiläumstorten, genau nach Ihren Wünschen und Vorstellungen.</span>
+          <span data-lang="ru">Торты на день рождения, свадьбу и юбилей, разработанные точно по вашим пожеланиям.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:0.2s">
+      <div class="service-icon-bg s3">🥐</div>
+      <div class="service-body">
+        <div class="service-name">
+          <span data-lang="cs" class="active">Zákusky & cukrovinky</span>
+          <span data-lang="en">Pastries & Sweets</span>
+          <span data-lang="de">Gebäck & Süßwaren</span>
+          <span data-lang="ru">Пирожные & сладости</span>
+        </div>
+        <p class="service-desc">
+          <span data-lang="cs" class="active">Sladké i slané zákusky, větrníky, éclairs, tartaletky a cukrovinky pro každou příležitost.</span>
+          <span data-lang="en">Sweet and savoury pastries, cream puffs, éclairs, tartlets and confections for every occasion.</span>
+          <span data-lang="de">Süßes und herzhaftes Gebäck, Windbeutel, Éclairs, Törtchen und Süßwaren für jeden Anlass.</span>
+          <span data-lang="ru">Сладкие и солёные пирожные, профитроли, эклеры, тарталетки и сладости на любой случай.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:0.1s">
+      <div class="service-icon-bg s4">🎉</div>
+      <div class="service-body">
+        <div class="service-name">
+          <span data-lang="cs" class="active">Catering & akce</span>
+          <span data-lang="en">Catering & Events</span>
+          <span data-lang="de">Catering & Events</span>
+          <span data-lang="ru">Кейтеринг & мероприятия</span>
+        </div>
+        <p class="service-desc">
+          <span data-lang="cs" class="active">Kompletní zajištění sladkého stolu pro firemní akce, oslavy a soukromé události.</span>
+          <span data-lang="en">Complete sweet table service for corporate events, celebrations and private occasions.</span>
+          <span data-lang="de">Komplette Süßtisch-Bewirtung für Firmenevents, Feiern und private Veranstaltungen.</span>
+          <span data-lang="ru">Полное обслуживание сладкого стола для корпоративных мероприятий, праздников и частных событий.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:0.2s">
+      <div class="service-icon-bg s5">💍</div>
+      <div class="service-body">
+        <div class="service-name">
+          <span data-lang="cs" class="active">Svatební dorty</span>
+          <span data-lang="en">Wedding Cakes</span>
+          <span data-lang="de">Hochzeitstorten</span>
+          <span data-lang="ru">Свадебные торты</span>
+        </div>
+        <p class="service-desc">
+          <span data-lang="cs" class="active">Elegantní vícepatrové svatební dorty, které budou středem každé oslavy lásky.</span>
+          <span data-lang="en">Elegant multi-tiered wedding cakes that will be the centrepiece of every celebration of love.</span>
+          <span data-lang="de">Elegante mehrstöckige Hochzeitstorten als Mittelpunkt jeder Liebesfeier.</span>
+          <span data-lang="ru">Элегантные многоярусные свадебные торты — центр любого торжества любви.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:0.3s">
+      <div class="service-icon-bg s6">🎓</div>
+      <div class="service-body">
+        <div class="service-name">
+          <span data-lang="cs" class="active">Kurzy a workshopy</span>
+          <span data-lang="en">Courses & Workshops</span>
+          <span data-lang="de">Kurse & Workshops</span>
+          <span data-lang="ru">Курсы и мастер-классы</span>
+        </div>
+        <p class="service-desc">
+          <span data-lang="cs" class="active">Naučte se pečení od mistrů — pořádáme kurzy pečení pro začátečníky i pokročilé.</span>
+          <span data-lang="en">Learn baking from masters — we run courses for beginners and advanced bakers alike.</span>
+          <span data-lang="de">Backen von Meistern lernen — wir bieten Kurse für Anfänger und Fortgeschrittene an.</span>
+          <span data-lang="ru">Учитесь выпечке у мастеров — мы проводим курсы для начинающих и опытных.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASSORTMENT -->
+<section id="assortment">
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="reveal">
+      <div class="section-label">
+        <span data-lang="cs" class="active">Výběr produktů</span>
+        <span data-lang="en">Product range</span>
+        <span data-lang="de">Produktauswahl</span>
+        <span data-lang="ru">Выбор продуктов</span>
+      </div>
+      <h2 class="section-title">
+        <span data-lang="cs" class="active">Náš <em>sortiment</em></span>
+        <span data-lang="en">Our <em>assortment</em></span>
+        <span data-lang="de">Unser <em>Sortiment</em></span>
+        <span data-lang="ru">Наш <em>ассортимент</em></span>
+      </h2>
+    </div>
+
+    <div class="tabs reveal" style="transition-delay:0.1s">
+      <button class="tab-btn active" data-tab="bread">
+        <span data-lang="cs" class="active">🍞 Chléb & pečivo</span>
+        <span data-lang="en">🍞 Bread</span>
+        <span data-lang="de">🍞 Brot</span>
+        <span data-lang="ru">🍞 Хлеб</span>
+      </button>
+      <button class="tab-btn" data-tab="cakes">
+        <span data-lang="cs" class="active">🎂 Dorty</span>
+        <span data-lang="en">🎂 Cakes</span>
+        <span data-lang="de">🎂 Torten</span>
+        <span data-lang="ru">🎂 Торты</span>
+      </button>
+      <button class="tab-btn" data-tab="pastry">
+        <span data-lang="cs" class="active">🥐 Zákusky</span>
+        <span data-lang="en">🥐 Pastries</span>
+        <span data-lang="de">🥐 Gebäck</span>
+        <span data-lang="ru">🥐 Пирожные</span>
+      </button>
+      <button class="tab-btn" data-tab="seasonal">
+        <span data-lang="cs" class="active">🌸 Sezónní</span>
+        <span data-lang="en">🌸 Seasonal</span>
+        <span data-lang="de">🌸 Saisonal</span>
+        <span data-lang="ru">🌸 Сезонное</span>
+      </button>
+    </div>
+
+    <div id="products-bread" class="products-grid">
+      <div class="product-card"><span class="product-emoji">🍞</span>
+        <div class="product-name" data-cs="Chléb rustikální" data-en="Rustic bread" data-de="Rustikales Brot" data-ru="Деревенский хлеб">Chléb rustikální</div>
+        <div class="product-detail" data-cs="Pšeničný, křupavá kůrka" data-en="Wheat, crispy crust" data-de="Weizen, knusprige Kruste" data-ru="Пшеничный, хрустящая корочка">Pšeničný, křupavá kůrka</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🫓</span>
+        <div class="product-name" data-cs="Žitný chléb" data-en="Rye bread" data-de="Roggenbrot" data-ru="Ржаной хлеб">Žitný chléb</div>
+        <div class="product-detail" data-cs="Tmavý, plný chutí" data-en="Dark, full of flavour" data-de="Dunkel, voller Geschmack" data-ru="Тёмный, насыщенный вкус">Tmavý, plný chutí</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🌰</span>
+        <div class="product-name" data-cs="Ořechový chléb" data-en="Walnut bread" data-de="Nussbrot" data-ru="Ореховый хлеб">Ořechový chléb</div>
+        <div class="product-detail" data-cs="S vlašskými ořechy" data-en="With walnuts" data-de="Mit Walnüssen" data-ru="С грецкими орехами">S vlašskými ořechy</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🥖</span>
+        <div class="product-name" data-cs="Rohlíky" data-en="Rolls" data-de="Brötchen" data-ru="Рогалики">Rohlíky</div>
+        <div class="product-detail" data-cs="Denně čerstvé" data-en="Fresh daily" data-de="Täglich frisch" data-ru="Ежедневно свежие">Denně čerstvé</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🌾</span>
+        <div class="product-name" data-cs="Celozrnné pečivo" data-en="Wholegrain" data-de="Vollkorngebäck" data-ru="Цельнозерновая">Celozrnné pečivo</div>
+        <div class="product-detail" data-cs="Zdravé, výživné" data-en="Healthy, nutritious" data-de="Gesund, nahrhaft" data-ru="Полезное, питательное">Zdravé, výživné</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🧅</span>
+        <div class="product-name" data-cs="Cibulové pečivo" data-en="Onion bread" data-de="Zwiebelbrot" data-ru="Луковый хлеб">Cibulové pečivo</div>
+        <div class="product-detail" data-cs="Křupavé, slané" data-en="Crispy, savoury" data-de="Knusprig, herzhaft" data-ru="Хрустящий, солёный">Křupavé, slané</div>
+      </div>
+    </div>
+
+    <div id="products-cakes" class="products-grid" style="display:none">
+      <div class="product-card"><span class="product-emoji">🎂</span>
+        <div class="product-name" data-cs="Narozeninový dort" data-en="Birthday cake" data-de="Geburtstagstorte" data-ru="Торт на день рождения">Narozeninový dort</div>
+        <div class="product-detail" data-cs="Na míru, libovolný motiv" data-en="Custom, any theme" data-de="Maßgeschneidert" data-ru="Индивидуальный, любой мотив">Na míru, libovolný motiv</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">💍</span>
+        <div class="product-name" data-cs="Svatební dort" data-en="Wedding cake" data-de="Hochzeitstorte" data-ru="Свадебный торт">Svatební dort</div>
+        <div class="product-detail" data-cs="Vícepatrový, elegantní" data-en="Multi-tier, elegant" data-de="Mehrstöckig, elegant" data-ru="Многоярусный, элегантный">Vícepatrový, elegantní</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🍓</span>
+        <div class="product-name" data-cs="Ovocný dort" data-en="Fruit cake" data-de="Obsttorte" data-ru="Фруктовый торт">Ovocný dort</div>
+        <div class="product-detail" data-cs="Sezónní ovoce, lehký krém" data-en="Seasonal fruit, light cream" data-de="Saisonfrüchte, leichte Creme" data-ru="Сезонные фрукты, лёгкий крем">Sezónní ovoce, lehký krém</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🍫</span>
+        <div class="product-name" data-cs="Čokoládový dort" data-en="Chocolate cake" data-de="Schokoladentorte" data-ru="Шоколадный торт">Čokoládový dort</div>
+        <div class="product-detail" data-cs="Ganache, belgická čokoláda" data-en="Ganache, Belgian chocolate" data-de="Ganache, belgische Schokolade" data-ru="Ганаш, бельгийский шоколад">Ganache, belgická čokoláda</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🎃</span>
+        <div class="product-name" data-cs="Tematický dort" data-en="Theme cake" data-de="Thematorte" data-ru="Тематический торт">Tematický dort</div>
+        <div class="product-detail" data-cs="Libovolný motiv" data-en="Any theme" data-de="Beliebiges Thema" data-ru="Любой мотив">Libovolný motiv</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🌺</span>
+        <div class="product-name" data-cs="Dort s květinami" data-en="Floral cake" data-de="Blumentorte" data-ru="Торт с цветами">Dort s květinami</div>
+        <div class="product-detail" data-cs="Jedlé dekorace" data-en="Edible decorations" data-de="Essbare Dekorationen" data-ru="Съедобные украшения">Jedlé dekorace</div>
+      </div>
+    </div>
+
+    <div id="products-pastry" class="products-grid" style="display:none">
+      <div class="product-card"><span class="product-emoji">🥐</span>
+        <div class="product-name" data-cs="Croissant" data-en="Croissant" data-de="Croissant" data-ru="Круассан">Croissant</div>
+        <div class="product-detail" data-cs="Máslový, listový" data-en="Buttery, flaky" data-de="Buttrig, blättrig" data-ru="Масляный, слоёный">Máslový, listový</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🍮</span>
+        <div class="product-name" data-cs="Větrník" data-en="Cream puff" data-de="Windbeutel" data-ru="Профитроль">Větrník</div>
+        <div class="product-detail" data-cs="Tradiční recept" data-en="Traditional recipe" data-de="Traditionelles Rezept" data-ru="Традиционный рецепт">Tradiční recept</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🍩</span>
+        <div class="product-name" data-cs="Tvaroháček" data-en="Quark pastry" data-de="Quarkkuchen" data-ru="Творожный пирожок">Tvaroháček</div>
+        <div class="product-detail" data-cs="Tvaroh, rozinka" data-en="Quark, raisin" data-de="Quark, Rosine" data-ru="Творог, изюм">Tvaroh, rozinka</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🥧</span>
+        <div class="product-name" data-cs="Tartaletka" data-en="Tartlet" data-de="Törtchen" data-ru="Тарталетка">Tartaletka</div>
+        <div class="product-detail" data-cs="Ovocná nebo krémová" data-en="Fruit or cream" data-de="Obst oder Creme" data-ru="Фруктовая или кремовая">Ovocná nebo krémová</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🍰</span>
+        <div class="product-name" data-cs="Eclair" data-en="Éclair" data-de="Éclair" data-ru="Эклер">Eclair</div>
+        <div class="product-detail" data-cs="Francouzský klasik" data-en="French classic" data-de="Französischer Klassiker" data-ru="Французская классика">Francouzský klasik</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🌀</span>
+        <div class="product-name" data-cs="Koláče" data-en="Pastry rolls" data-de="Hefeschnecken" data-ru="Плюшки">Koláče</div>
+        <div class="product-detail" data-cs="Makový, tvarohový, jablečný" data-en="Poppy, quark, apple" data-de="Mohn, Quark, Apfel" data-ru="Маковые, творожные, яблочные">Makový, tvarohový, jablečný</div>
+      </div>
+    </div>
+
+    <div id="products-seasonal" class="products-grid" style="display:none">
+      <div class="product-card"><span class="product-emoji">🐣</span>
+        <div class="product-name" data-cs="Velikonoční mazanec" data-en="Easter bread" data-de="Osterbrot" data-ru="Пасхальный кулич">Velikonoční mazanec</div>
+        <div class="product-detail" data-cs="Velikonoční tradice" data-en="Easter tradition" data-de="Ostertradition" data-ru="Пасхальная традиция">Velikonoční tradice</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🎄</span>
+        <div class="product-name" data-cs="Vánoční cukroví" data-en="Christmas cookies" data-de="Weihnachtsplätzchen" data-ru="Рождественское печенье">Vánoční cukroví</div>
+        <div class="product-detail" data-cs="Tradiční i moderní" data-en="Traditional & modern" data-de="Traditionell & modern" data-ru="Традиционное и современное">Tradiční i moderní</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🎃</span>
+        <div class="product-name" data-cs="Halloween pečivo" data-en="Halloween bakes" data-de="Halloween-Gebäck" data-ru="Хэллоуин выпечка">Halloween pečivo</div>
+        <div class="product-detail" data-cs="Originální dekorace" data-en="Original decoration" data-de="Originelle Dekoration" data-ru="Оригинальные украшения">Originální dekorace</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🌸</span>
+        <div class="product-name" data-cs="Jarní kolekce" data-en="Spring collection" data-de="Frühlingskollektion" data-ru="Весенняя коллекция">Jarní kolekce</div>
+        <div class="product-detail" data-cs="Edice jaro" data-en="Spring edition" data-de="Frühlingsedition" data-ru="Весенняя серия">Edice jaro</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">🍂</span>
+        <div class="product-name" data-cs="Podzimní speciál" data-en="Autumn special" data-de="Herbstspezial" data-ru="Осенний специал">Podzimní speciál</div>
+        <div class="product-detail" data-cs="Švestka, jablko, hruška" data-en="Plum, apple, pear" data-de="Pflaume, Apfel, Birne" data-ru="Слива, яблоко, груша">Švestka, jablko, hruška</div>
+      </div>
+      <div class="product-card"><span class="product-emoji">💝</span>
+        <div class="product-name" data-cs="Valentýnské srdíčka" data-en="Valentine hearts" data-de="Valentinsherzen" data-ru="Сердечки ко Дню влюблённых">Valentýnské srdíčka</div>
+        <div class="product-detail" data-cs="S láskou upečené" data-en="Baked with love" data-de="Mit Liebe gebacken" data-ru="Испечено с любовью">S láskou upečené</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="reveal">
+      <div class="section-label">
+        <span data-lang="cs" class="active">Kde nás najdete</span>
+        <span data-lang="en">Find us</span>
+        <span data-lang="de">Wo Sie uns finden</span>
+        <span data-lang="ru">Где нас найти</span>
+      </div>
+      <h2 class="section-title">
+        <span data-lang="cs" class="active">Přijďte <em>k nám</em></span>
+        <span data-lang="en">Come <em>visit us</em></span>
+        <span data-lang="de">Besuchen Sie <em>uns</em></span>
+        <span data-lang="ru">Приходите <em>к нам</em></span>
+      </h2>
+
+      <div class="info-block">
+        <div class="info-label">
+          <span data-lang="cs" class="active">Adresa</span>
+          <span data-lang="en">Address</span>
+          <span data-lang="de">Adresse</span>
+          <span data-lang="ru">Адрес</span>
+        </div>
+        <div class="info-value">Závodu míru 2071<br>356 01 Sokolov 1, Česká republika</div>
+      </div>
+
+      <div class="info-block">
+        <div class="info-label">
+          <span data-lang="cs" class="active">Provozní hodiny</span>
+          <span data-lang="en">Opening hours</span>
+          <span data-lang="de">Öffnungszeiten</span>
+          <span data-lang="ru">Часы работы</span>
+        </div>
+        <div class="hours-grid" style="margin-top:0.5rem">
+          <span class="hours-day"><span data-lang="cs" class="active">Pondělí–Pátek</span><span data-lang="en">Mon–Fri</span><span data-lang="de">Mo–Fr</span><span data-lang="ru">Пн–Пт</span></span>
+          <span class="hours-time">06:00 – 18:00</span>
+          <span class="hours-day"><span data-lang="cs" class="active">Sobota</span><span data-lang="en">Saturday</span><span data-lang="de">Samstag</span><span data-lang="ru">Суббота</span></span>
+          <span class="hours-time">06:30 – 13:00</span>
+          <span class="hours-day"><span data-lang="cs" class="active">Neděle</span><span data-lang="en">Sunday</span><span data-lang="de">Sonntag</span><span data-lang="ru">Воскресенье</span></span>
+          <span class="hours-time" style="color:var(--accent)">
+            <span data-lang="cs" class="active">Zavřeno</span>
+            <span data-lang="en">Closed</span>
+            <span data-lang="de">Geschlossen</span>
+            <span data-lang="ru">Закрыто</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <div class="info-label">IČO</div>
+        <div class="info-value">11453745</div>
+      </div>
+
+      <div class="info-block">
+        <div class="info-label">
+          <span data-lang="cs" class="active">Objednávky dortů</span>
+          <span data-lang="en">Cake orders</span>
+          <span data-lang="de">Tortenbestellungen</span>
+          <span data-lang="ru">Заказы тортов</span>
+        </div>
+        <div class="info-value">
+          <span data-lang="cs" class="active">Navštivte nás osobně nebo napište</span>
+          <span data-lang="en">Visit us in person or write to us</span>
+          <span data-lang="de">Besuchen Sie uns persönlich oder schreiben Sie</span>
+          <span data-lang="ru">Посетите нас лично или напишите</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal" style="transition-delay:0.2s">
+      <div class="map-embed">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2578.4!2d12.6433!3d50.1835!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47a091ea6734539d%3A0xb42524c928604ce1!2zUGVrYcWZc3R2w60gLSBDdWtyw6HFmXN0dsOtIEphbmEgxaB1YnJ0b3bDoQ!5e0!3m2!1scs!2scz!4v1620000000000!5m2!1scs!2scz"
+          allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+      <div style="margin-top:1.5rem;padding:1.5rem;background:var(--warm);border-radius:14px;border-left:3px solid var(--gold)">
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--brown);margin-bottom:0.5rem">
+          <span data-lang="cs" class="active">✉ Chcete dort na zakázku?</span>
+          <span data-lang="en">✉ Want a custom cake?</span>
+          <span data-lang="de">✉ Möchten Sie eine Maßtorte?</span>
+          <span data-lang="ru">✉ Хотите торт на заказ?</span>
+        </div>
+        <p style="font-size:0.9rem;color:var(--muted);line-height:1.7">
+          <span data-lang="cs" class="active">Přijďte nás navštívit a probereme vše osobně. Rádi vám pomůžeme vytvořit dort snů!</span>
+          <span data-lang="en">Come visit us and we'll discuss everything in person. We'll be happy to help create your dream cake!</span>
+          <span data-lang="de">Besuchen Sie uns und wir besprechen alles persönlich. Wir helfen Ihnen gerne, Ihre Traumtorte zu kreieren!</span>
+          <span data-lang="ru">Приходите к нам, и мы обсудим всё лично. С удовольствием поможем создать торт вашей мечты!</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p style="font-family:'Playfair Display',serif;font-size:1.2rem;color:rgba(255,255,255,0.8);margin-bottom:0.5rem">Jana Šubrtová</p>
+  <p style="margin-bottom:0.3rem">Pekařství & Cukrářství · Závodu míru 2071, Sokolov · IČO 11453745</p>
+  <p style="margin-top:1rem;font-size:0.75rem;color:rgba(255,255,255,0.3)">
+    <span data-lang="cs" class="active">© 2024 Jana Šubrtová. Pečeno s láskou od roku 1991.</span>
+    <span data-lang="en">© 2024 Jana Šubrtová. Baked with love since 1991.</span>
+    <span data-lang="de">© 2024 Jana Šubrtová. Mit Liebe gebacken seit 1991.</span>
+    <span data-lang="ru">© 2024 Jana Šubrtová. Испечено с любовью с 1991 года.</span>
+  </p>
+</footer>
+
+<script>
+// ─── LOADER ───────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2800);
+});
+
+// ─── WHEAT STALKS ─────────────────────────────────────
+const wc = document.getElementById('wheatContainer');
+for(let i=0;i<20;i++){
+  const w = document.createElement('div');
+  w.className='wheat';
+  const h = 40 + Math.random()*80;
+  w.style.cssText = `left:${Math.random()*100}%;bottom:0;height:${h}px;--sw:${3+Math.random()*4}s;--sd:${Math.random()*3}s;opacity:${0.3+Math.random()*0.4}`;
+  wc.appendChild(w);
+}
+
+// ─── NAV SCROLL ───────────────────────────────────────
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── HAMBURGER ────────────────────────────────────────
+document.getElementById('menuToggle').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+function closeMobile(){
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// ─── LANGUAGE ─────────────────────────────────────────
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+
+  // Toggle [data-lang] blocks
+  document.querySelectorAll('[data-lang]').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-lang') === lang);
+  });
+
+  // Toggle lang-inline
+  document.querySelectorAll('[data-lang-inline]').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-lang-inline') === lang);
+  });
+
+  // Update nav link text
+  document.querySelectorAll('[data-nav-cs]').forEach(el => {
+    const key = 'data-nav-' + lang;
+    el.textContent = el.getAttribute(key) || el.getAttribute('data-nav-cs');
+  });
+
+  // Update tab button text (re-render tabs)
+  updateTabLang();
+
+  // Update product cards
+  document.querySelectorAll('.product-name[data-cs]').forEach(el => {
+    el.textContent = el.getAttribute('data-'+lang) || el.getAttribute('data-cs');
+  });
+  document.querySelectorAll('.product-detail[data-cs]').forEach(el => {
+    el.textContent = el.getAttribute('data-'+lang) || el.getAttribute('data-cs');
+  });
+
+  // Active lang button
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-lang-switch') === lang);
+  });
+}
+
+function updateTabLang() {
+  document.querySelectorAll('.tab-btn [data-lang]').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-lang') === currentLang);
+  });
+}
+
+document.querySelectorAll('[data-lang-switch]').forEach(btn => {
+  btn.addEventListener('click', () => setLang(btn.getAttribute('data-lang-switch')));
+});
+
+// ─── TABS ─────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.getAttribute('data-tab');
+    document.querySelectorAll('.products-grid').forEach(g => g.style.display='none');
+    const target = document.getElementById('products-'+tab);
+    if(target) target.style.display='grid';
+    updateTabLang();
+    // Update product text for current lang
+    target.querySelectorAll('.product-name[data-cs]').forEach(el => {
+      el.textContent = el.getAttribute('data-'+currentLang) || el.getAttribute('data-cs');
+    });
+    target.querySelectorAll('.product-detail[data-cs]').forEach(el => {
+      el.textContent = el.getAttribute('data-'+currentLang) || el.getAttribute('data-cs');
+    });
+  });
+});
+
+// ─── REVEAL ON SCROLL ─────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Initial lang
+setLang('cs');
+</script>
+</body>
+</html>
